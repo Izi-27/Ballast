@@ -1,0 +1,42 @@
+{
+  "name": "ballast",
+  "version": "0.1.0",
+  "description": "A one-command preflight check for Filecoin Onchain Cloud — tells you whether your wallet, balance, and the FOC network are actually ready to store data, before you write a line of app code.",
+  "type": "module",
+  "bin": {
+    "ballast": "bin/ballast.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "ballast": "node bin/ballast.js",
+    "demo": "node bin/ballast.js check --demo unready",
+    "demo:ready": "node bin/ballast.js check --demo ready"
+  },
+  "keywords": [
+    "filecoin",
+    "filecoin-onchain-cloud",
+    "synapse",
+    "warm-storage",
+    "cli",
+    "preflight",
+    "diagnostic"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@filoz/synapse-sdk": "^1.1.0",
+    "next": "^15.5.22",
+    "picocolors": "^1.1.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "viem": "^2.55.8"
+  }
+}

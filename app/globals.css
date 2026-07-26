@@ -1,0 +1,631 @@
+/*
+  Ballast — visual language borrowed from marine instrumentation.
+
+  A ship's draft mark tells you whether a loaded vessel is safe to sail. That is
+  literally what this tool reports, so the results hang off a draft-mark spine and
+  the waterline settles at whatever is blocking you. Brass-on-wet-hull rather than
+  navy-and-rope: the reference is a sextant, not a yacht club.
+*/
+
+:root {
+  /* Hull — cold, wet, desaturated. Never pure black. */
+  --hull: #0b1417;
+  --hull-2: #101e23;
+  --plate: #16282e;
+  --plate-2: #1a3039;
+  --line: #23414a;
+  --line-soft: #182c33;
+
+  /* Ink */
+  --ink: #e2eef0;
+  --ink-dim: #8fa9af;
+  --ink-mute: #5e7c84;
+
+  /* Brass — the brand accent. Instrument bezel, not gold. */
+  --brass: #c8974b;
+  --brass-bright: #e8b968;
+
+  /* Status. Conventional on purpose: a diagnostic must never be decoded. */
+  --pass: #4ed8a0;
+  --fail: #ff6b5a;
+  --warn: #f5b841;
+
+  --font-display: 'IBM Plex Sans Condensed', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--hull);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Ambient depth: light falling through water, strongest at the top. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(90rem 45rem at 50% -20%, rgba(200, 151, 75, 0.07), transparent 60%),
+    radial-gradient(60rem 40rem at 15% 10%, rgba(79, 195, 217, 0.05), transparent 65%);
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+
+/* ── Top rail ──────────────────────────────────────────────── */
+
+.rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.wordmark-mark {
+  color: var(--brass);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.rail-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rail-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pass);
+  box-shadow: 0 0 8px var(--pass);
+}
+
+/* ── Hero ──────────────────────────────────────────────────── */
+
+.hero {
+  padding: 4.5rem 0 2.5rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0 0 1.5rem;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 8vw, 5.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.headline em {
+  font-style: normal;
+  display: block;
+  color: var(--ink-mute);
+}
+
+.lede {
+  max-width: 34rem;
+  margin: 1.75rem 0 0;
+  color: var(--ink-dim);
+  font-size: 1.05rem;
+}
+
+.lede strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ── Form ──────────────────────────────────────────────────── */
+
+.form {
+  margin-top: 2.5rem;
+}
+
+.field {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  background: var(--hull-2);
+  transition: border-color 0.25s var(--ease);
+}
+
+.field:focus-within {
+  border-color: var(--brass);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  padding: 1.05rem 1.15rem;
+}
+
+.field input::placeholder {
+  color: var(--ink-mute);
+}
+
+.submit {
+  flex-shrink: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--brass);
+  color: #14100a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0 1.75rem;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--brass-bright);
+}
+
+.submit:disabled {
+  background: var(--plate-2);
+  color: var(--ink-mute);
+  cursor: not-allowed;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.9rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.form-row select {
+  background: var(--hull-2);
+  color: var(--ink-dim);
+  border: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.linkish {
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink-mute);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0 0 1px;
+  cursor: pointer;
+}
+
+.linkish:hover {
+  color: var(--brass);
+  border-bottom-color: var(--brass);
+}
+
+.form-error {
+  margin-top: 0.9rem;
+  color: var(--fail);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* ── Draft-mark spine ──────────────────────────────────────── */
+
+.results {
+  position: relative;
+  margin-top: 3.5rem;
+  padding-left: 3.25rem;
+}
+
+/* The spine itself, drawn top-down as the run begins. */
+.results::before {
+  content: '';
+  position: absolute;
+  left: 1.25rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+  transform-origin: top;
+  animation: draw-spine 0.6s var(--ease) both;
+}
+
+@keyframes draw-spine {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(35, 65, 74, 0.32), rgba(11, 20, 23, 0.1));
+  border-top: 2px solid var(--brass);
+  box-shadow: 0 -1px 24px rgba(200, 151, 75, 0.25);
+  transition: top 1.1s var(--ease);
+  opacity: 0;
+}
+
+.water.settled {
+  opacity: 1;
+}
+
+/* A slow swell along the waterline, so it reads as water and not a divider. */
+.water::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--brass-bright), transparent);
+  animation: swell 4s ease-in-out infinite;
+}
+
+@keyframes swell {
+  0%,
+  100% {
+    transform: translateX(-30%);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateX(30%);
+    opacity: 0.9;
+  }
+}
+
+.check {
+  position: relative;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  animation: surface 0.5s var(--ease) both;
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The draft tick: a mark on the hull at each measured level. */
+.check::before {
+  content: '';
+  position: absolute;
+  left: -2.15rem;
+  top: 1.65rem;
+  width: 0.85rem;
+  height: 2px;
+  background: var(--line);
+  transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+
+.check[data-status='pass']::before {
+  background: var(--pass);
+  box-shadow: 0 0 10px var(--pass);
+}
+
+.check[data-status='fail']::before {
+  background: var(--fail);
+  box-shadow: 0 0 10px var(--fail);
+}
+
+.check[data-status='warn']::before {
+  background: var(--warn);
+  box-shadow: 0 0 10px var(--warn);
+}
+
+.check[data-status='running']::before {
+  background: var(--brass);
+  animation: sounding 1s ease-in-out infinite;
+}
+
+@keyframes sounding {
+  0%,
+  100% {
+    opacity: 0.25;
+    width: 0.5rem;
+  }
+  50% {
+    opacity: 1;
+    width: 1.1rem;
+  }
+}
+
+.check-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.check-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.check-value {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  text-align: right;
+}
+
+.check[data-status='pass'] .check-value {
+  color: var(--pass);
+}
+
+.check[data-status='fail'] .check-value {
+  color: var(--fail);
+}
+
+.check[data-status='warn'] .check-value {
+  color: var(--warn);
+}
+
+.check[data-status='running'] .check-value {
+  color: var(--ink-mute);
+}
+
+.check-detail {
+  margin: 0.4rem 0 0;
+  color: var(--ink-dim);
+  font-size: 0.88rem;
+}
+
+.providers {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.providers li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--ink-mute);
+}
+
+.providers .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+.providers .dot.up {
+  background: var(--pass);
+}
+
+.providers .dot.down {
+  background: var(--fail);
+}
+
+.providers .who {
+  color: var(--ink-dim);
+}
+
+.providers .num {
+  margin-left: auto;
+}
+
+/* ── Verdict ───────────────────────────────────────────────── */
+
+.verdict {
+  margin-top: 2.5rem;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  background: var(--plate);
+  padding: 1.6rem 1.75rem;
+  animation: surface 0.6s var(--ease) both;
+}
+
+.verdict[data-ready='true'] {
+  border-left-color: var(--pass);
+}
+
+.verdict[data-ready='false'] {
+  border-left-color: var(--fail);
+}
+
+.verdict-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.verdict[data-ready='true'] .verdict-title {
+  color: var(--pass);
+}
+
+.verdict[data-ready='false'] .verdict-title {
+  color: var(--fail);
+}
+
+.fixes {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.fixes li {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+  color: var(--ink-dim);
+}
+
+.fixes .tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  flex-shrink: 0;
+  padding-top: 0.2rem;
+}
+
+.verdict-note {
+  margin: 1rem 0 0;
+  color: var(--ink-mute);
+  font-size: 0.88rem;
+}
+
+/* ── Footer notes ──────────────────────────────────────────── */
+
+.notes {
+  margin-top: 4rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.note h3 {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0 0 0.5rem;
+}
+
+.note p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-mute);
+  line-height: 1.6;
+}
+
+.note code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+/* ── Quality floor ─────────────────────────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+@media (max-width: 34rem) {
+  .field {
+    flex-direction: column;
+  }
+
+  .submit {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 0.95rem;
+  }
+
+  .results {
+    padding-left: 2.5rem;
+  }
+
+  .check-head {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .check-value {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
