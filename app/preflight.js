@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 const CHECKS = [
   { key: 'fil', label: 'FIL balance' },
@@ -21,37 +21,20 @@ export default function Preflight() {
   const [running, setRunning] = useState(null)
   const [verdict, setVerdict] = useState(null)
   const [error, setError] = useState(null)
-  const [waterTop, setWaterTop] = useState(null)
 
-  const resultsRef = useRef(null)
-  const rowRefs = useRef({})
-
-  // Once the verdict lands, drop the waterline onto the first check that is not
-  // passing. That row is the blocker, and it is the only thing worth looking at.
+  // The waterline sits at the first check that is not passing: everything from
+  // there down is submerged.
   //
-  // Row heights change with viewport width, so the offset is re-measured whenever
-  // the results box resizes — otherwise the waterline strands itself mid-row on
-  // rotate or window drag.
-  useLayoutEffect(() => {
-    if (!verdict || verdict.ready) {
-      setWaterTop(null)
-      return
-    }
-
-    const blocker = CHECKS.find(({ key }) => checks[key] && checks[key].status !== 'pass')
-    if (!blocker) return
-
-    const measure = () => {
-      const row = rowRefs.current[blocker.key]
-      if (row) setWaterTop(row.offsetTop)
-    }
-
-    measure()
-
-    const observer = new ResizeObserver(measure)
-    if (resultsRef.current) observer.observe(resultsRef.current)
-    return () => observer.disconnect()
-  }, [verdict, checks])
+  // This is derived, not measured. An earlier version positioned the water by
+  // reading row offsets and re-measuring on resize, which meant the waterline
+  // could strand itself mid-row whenever layout changed before the observer
+  // caught up. Letting each row paint its own state removes the failure mode
+  // instead of compensating for it — it is correct at every viewport with no
+  // measurement, no refs, and no observer.
+  const blockerIndex =
+    verdict && !verdict.ready
+      ? CHECKS.findIndex(({ key }) => checks[key] && checks[key].status !== 'pass')
+      : -1
 
   const run = useCallback(
     async (event) => {
@@ -67,8 +50,6 @@ export default function Preflight() {
       setChecks({})
       setVerdict(null)
       setError(null)
-      setWaterTop(null)
-      rowRefs.current = {}
 
       try {
         const res = await fetch('/api/check', {
@@ -169,24 +150,20 @@ export default function Preflight() {
       </form>
 
       {showResults && (
-        <section className="results" ref={resultsRef} aria-live="polite">
-          {waterTop !== null && (
-            <div className="water settled" style={{ top: `${waterTop}px` }} aria-hidden="true" />
-          )}
-
+        <section className="results" aria-live="polite">
           {CHECKS.map(({ key, label }, i) => {
             const result = checks[key]
             const status = result ? result.status : running === key ? 'running' : 'pending'
+            const submerged = blockerIndex >= 0 && i >= blockerIndex
 
             return (
               <article
                 key={key}
                 className="check"
                 data-status={status}
+                data-submerged={submerged ? 'true' : undefined}
+                data-surface={blockerIndex === i ? 'true' : undefined}
                 style={{ animationDelay: `${i * 60}ms` }}
-                ref={(el) => {
-                  rowRefs.current[key] = el
-                }}
               >
                 <div className="check-head">
                   <h2 className="check-label">{label}</h2>

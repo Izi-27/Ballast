@@ -57,16 +57,20 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient depth: light falling through water, strongest at the top. */
+/*
+  Ambient depth: light entering from the surface above.
+
+  A single top-anchored wash rather than scattered radial blobs — because the
+  layer is fixed, off-centre blobs sit still while content scrolls past them and
+  read as smudges on the screen rather than atmosphere.
+*/
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(90rem 45rem at 50% -20%, rgba(200, 151, 75, 0.07), transparent 60%),
-    radial-gradient(60rem 40rem at 15% 10%, rgba(79, 195, 217, 0.05), transparent 65%);
+  background: linear-gradient(180deg, rgba(200, 151, 75, 0.06) 0%, rgba(11, 20, 23, 0) 42%);
 }
 
 .shell {
@@ -300,31 +304,48 @@ body::before {
   }
 }
 
-.water {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(35, 65, 74, 0.32), rgba(11, 20, 23, 0.1));
+/*
+  Everything from the blocking check downward is submerged.
+
+  Each row paints its own water rather than an absolutely-positioned overlay
+  being measured into place, so the waterline is correct at any viewport without
+  a single layout read. The tint is dense enough to read as a water level at a
+  glance — a faint wash just looks like a divider, which would defeat the one
+  idea the page is built on.
+*/
+.check[data-submerged='true'] {
+  /* Static, so the water is present even if the animation never plays — under
+     reduced motion, or in any renderer that skips it. The keyframe only supplies
+     the starting point; this declaration is the resting state. */
+  background-color: rgba(31, 78, 92, 0.42);
+  animation:
+    surface 0.5s var(--ease) both,
+    flood 0.9s var(--ease) forwards;
+}
+
+@keyframes flood {
+  from {
+    background-color: rgba(31, 78, 92, 0);
+  }
+}
+
+/* The surface itself: a bright line across the top of the blocking row. */
+.check[data-surface='true'] {
   border-top: 2px solid var(--brass);
-  box-shadow: 0 -1px 24px rgba(200, 151, 75, 0.25);
-  transition: top 1.1s var(--ease);
-  opacity: 0;
+  box-shadow:
+    0 -1px 28px rgba(200, 151, 75, 0.26),
+    inset 0 16px 28px -16px rgba(200, 151, 75, 0.34);
 }
 
-.water.settled {
-  opacity: 1;
-}
-
-/* A slow swell along the waterline, so it reads as water and not a divider. */
-.water::after {
+/* A slow swell along the waterline, so it reads as water and not a rule. */
+.check[data-surface='true']::after {
   content: '';
   position: absolute;
   top: -2px;
   left: 0;
   right: 0;
   height: 2px;
+  pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--brass-bright), transparent);
   animation: swell 4s ease-in-out infinite;
 }
